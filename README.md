@@ -21,7 +21,7 @@ Referring to the [RapidOCR](https://github.com/RapidAI/RapidOCR) project, it is 
 
 # Features
  - **Supported Languages**  PP-OCRv6 built on the newly designed PPLCNetV4 unified backbone, a single model supports 50 languages including Chinese, English, Japanese, and 46 Latin-script languages., please refer to the documentation: [PP-OCRv6 Introduction](https://www.paddleocr.ai/main/en/version3.x/algorithm/PP-OCRv6/PP-OCRv6.html).
- - **Execution Provider** CPU, CUDA / TensorRT, OpenVINO, CoreML, DirectML
+ - **Execution Provider** CPU, CUDA / TensorRT, OpenVINO, CoreML, DirectML / Windows ML
  - **Batch processing images** Preprocess and Inference are executed asynchronously  with Producer/Consumer pattern
  - **High Performance Inference** Memory reuse, GPU Inference with I/O Binding
  - **Image Processing** [OpenCvSharp5](https://github.com/shimat/opencvsharp)
@@ -99,6 +99,23 @@ dotnet add package Microsoft.ML.OnnxRuntime.DirectML
 
 ```csharp
 using RapidOCRSharp ocr = new RapidOCRSharp(new ExecutionProviderDirectML(new OcrConfig(detectPath, recogPath, LangRec.EN, OCRVersion.PPOCRV5, clsPath), deviceId));
+```
+
+#### Windows ML Inference
+```shell
+dotnet add package RapidOCRSharpOnnx
+dotnet add package OpenCvSharp5.runtime.win
+dotnet add package Microsoft.Windows.AI.MachineLearning
+```
+
+```csharp
+using var options = new SessionOptions();
+options.SetEpSelectionPolicy(ExecutionProviderDevicePolicy.MAX_PERFORMANCE);
+
+var catalog = ExecutionProviderCatalog.GetDefault();
+await catalog.EnsureAndRegisterCertifiedAsync();
+
+using RapidOCRSharp ocr = new RapidOCRSharp(new ExecutionProviderWindowsML(new OcrConfig(detectPath, recogPath, LangRec.CH, OCRVersion.PPOCRV5, clsPath), options, options, options));
 ```
 
 #### OpenVINO Inference
